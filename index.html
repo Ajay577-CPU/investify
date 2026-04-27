@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Investify – Grow Your Wealth</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ══════════════════════════════════════════
+       AUTH SCREEN
+  ══════════════════════════════════════════ -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-left">
+      <div class="auth-brand">
+        <div class="brand-logo">📈</div>
+        <h1 class="brand-name">Investify</h1>
+        <p class="brand-tagline">India's smartest way to invest</p>
+      </div>
+      <div class="auth-stats">
+        <div class="stat-pill">₹2.5L+ Crore managed</div>
+        <div class="stat-pill">50L+ Happy investors</div>
+        <div class="stat-pill">SEBI Registered</div>
+      </div>
+    </div>
+    <div class="auth-right">
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-tab="login" onclick="switchAuthTab('login')">Login</button>
+          <button class="auth-tab" data-tab="signup" onclick="switchAuthTab('signup')">Sign Up</button>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form active">
+          <h2>Welcome back</h2>
+          <p class="form-subtitle">Login to your portfolio</p>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="login-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="login-password" placeholder="Enter your password" />
+          </div>
+          <div id="login-error" class="form-error hidden"></div>
+          <button class="btn-primary full-width" onclick="handleLogin()">Login →</button>
+          <p class="demo-hint">Demo: any registered email & password</p>
+        </div>
+
+        <!-- Signup Form -->
+        <div id="signup-form" class="auth-form">
+          <h2>Create account</h2>
+          <p class="form-subtitle">Start your investment journey</p>
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="signup-name" placeholder="Rahul Sharma" />
+          </div>
+          <div class="form-group">
+            <label>Email Address</label>
+            <input type="email" id="signup-email" placeholder="you@example.com" />
+          </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="signup-password" placeholder="Min 6 characters" />
+          </div>
+          <div id="signup-error" class="form-error hidden"></div>
+          <button class="btn-primary full-width" onclick="handleSignup()">Create Account →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       APP SHELL (after login)
+  ══════════════════════════════════════════ -->
+  <div id="app-shell" class="app-shell hidden">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-brand">
+          <span class="brand-icon">📈</span>
+          <span class="brand-text">Investify</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-item active" data-view="dashboard" onclick="navigateTo('dashboard')">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+        <a class="nav-item" data-view="markets" onclick="navigateTo('markets')">
+          <span class="nav-icon">📊</span>
+          <span class="nav-label">Markets</span>
+        </a>
+        <a class="nav-item" data-view="portfolio" onclick="navigateTo('portfolio')">
+          <span class="nav-icon">💼</span>
+          <span class="nav-label">Portfolio</span>
+        </a>
+        <a class="nav-item" data-view="watchlist" onclick="navigateTo('watchlist')">
+          <span class="nav-icon">⭐</span>
+          <span class="nav-label">Watchlist</span>
+        </a>
+        <a class="nav-item" data-view="transactions" onclick="navigateTo('transactions')">
+          <span class="nav-icon">📋</span>
+          <span class="nav-label">Transactions</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="user-avatar" id="sidebar-avatar">R</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebar-name">Rahul</div>
+            <div class="user-email" id="sidebar-email">rahul@example.com</div>
+          </div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </div>
+    </aside>
+
+    <!-- Mobile top bar -->
+    <div class="mobile-topbar">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <span class="mobile-brand">📈 Investify</span>
+      <button class="btn-logout-sm" onclick="handleLogout()">Logout</button>
+    </div>
+
+    <!-- Main content area -->
+    <main class="main-content" id="main-content">
+
+      <!-- ── DASHBOARD VIEW ── -->
+      <div id="view-dashboard" class="view active">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">Good morning, <span id="dash-name">Rahul</span> 👋</h1>
+            <p class="view-subtitle">Here's your investment summary</p>
+          </div>
+          <div class="market-pulse">
+            <span class="pulse-dot"></span> Markets Open
+          </div>
+        </div>
+
+        <!-- Wallet + Portfolio cards -->
+        <div class="stats-grid">
+          <div class="stat-card wallet-card">
+            <div class="stat-label">Available Wallet Balance</div>
+            <div class="stat-value" id="dash-wallet">₹10,000</div>
+            <div class="stat-footer">Ready to invest</div>
+          </div>
+          <div class="stat-card portfolio-card">
+            <div class="stat-label">Portfolio Value</div>
+            <div class="stat-value" id="dash-portfolio-val">₹0</div>
+            <div class="stat-footer" id="dash-pnl">P&amp;L: ₹0 (0.00%)</div>
+          </div>
+          <div class="stat-card total-card">
+            <div class="stat-label">Total Wealth</div>
+            <div class="stat-value" id="dash-total">₹10,000</div>
+            <div class="stat-footer">Wallet + Portfolio</div>
+          </div>
+        </div>
+
+        <!-- Top movers -->
+        <div class="section-title">🔥 Top Movers Today</div>
+        <div class="movers-grid" id="dash-movers"></div>
+
+        <!-- Quick actions -->
+        <div class="section-title">⚡ Quick Actions</div>
+        <div class="quick-actions">
+          <button class="qa-btn" onclick="navigateTo('markets')">🛒 Buy Stocks</button>
+          <button class="qa-btn" onclick="navigateTo('portfolio')">💼 My Portfolio</button>
+          <button class="qa-btn" onclick="navigateTo('watchlist')">⭐ Watchlist</button>
+          <button class="qa-btn" onclick="navigateTo('transactions')">📋 History</button>
+        </div>
+      </div>
+
+      <!-- ── MARKETS VIEW ── -->
+      <div id="view-markets" class="view">
+        <div class="view-header">
+          <div>
+            <h1 class="view-title">📊 Stock Market</h1>
+            <p class="view-subtitle">Live prices · Mock data</p>
+          </div>
+          <div class="search-box">
+            <input type="text" id="stock-search" placeholder="🔍 Search stocks..." oninput="filterStocks()" />
+          </div>
+        </div>
+
+        <div class="filter-tabs">
+          <button class="filter-tab active" onclick="setStockFilter('all', this)">All</button>
+          <button class="filter-tab" onclick="setStockFilter('gainers', this)">📈 Gainers</button>
+          <button class="filter-tab" onclick="setStockFilter('losers', this)">📉 Losers</button>
+        </div>
+
+        <div class="stocks-table-wrap">
+          <table class="stocks-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Price</th>
+                <th>Change</th>
+                <th>Mkt Cap</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stocks-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── PORTFOLIO VIEW ── -->
+      <div id="view-portfolio" class="view">
+        <div class="view-header">
+          <h1 class="view-title">💼 My Portfolio</h1>
+          <p class="view-subtitle">Your holdings & performance</p>
+        </div>
+        <div class="stats-grid" id="portfolio-stats-row"></div>
+        <div id="portfolio-empty" class="empty-state hidden">
+          <div class="empty-icon">📭</div>
+          <h3>No holdings yet</h3>
+          <p>Buy stocks from the Markets tab to get started</p>
+          <button class="btn-primary" onclick="navigateTo('markets')">Explore Markets</button>
+        </div>
+        <div id="portfolio-table-wrap" class="stocks-table-wrap hidden">
+          <table class="stocks-table">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Qty</th>
+                <th>Avg Buy</th>
+                <th>Current</th>
+                <th>Invested</th>
+                <th>Current Val</th>
+                <th>P&amp;L</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="portfolio-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── WATCHLIST VIEW ── -->
+      <div id="view-watchlist" class="view">
+        <div class="view-header">
+          <h1 class="view-title">⭐ Watchlist</h1>
+          <p class="view-subtitle">Stocks you're watching</p>
+        </div>
+        <div id="watchlist-empty" class="empty-state hidden">
+          <div class="empty-icon">🔭</div>
+          <h3>Your watchlist is empty</h3>
+          <p>Add stocks from the Markets tab using the ☆ button</p>
+          <button class="btn-primary" onclick="navigateTo('markets')">Go to Markets</button>
+        </div>
+        <div class="stocks-table-wrap">
+          <table class="stocks-table" id="watchlist-table-wrap">
+            <thead>
+              <tr>
+                <th>Company</th>
+                <th>Price</th>
+                <th>Change</th>
+                <th>Mkt Cap</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="watchlist-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── TRANSACTIONS VIEW ── -->
+      <div id="view-transactions" class="view">
+        <div class="view-header">
+          <h1 class="view-title">📋 Transactions</h1>
+          <p class="view-subtitle">Your complete trade history</p>
+        </div>
+        <div id="txn-empty" class="empty-state hidden">
+          <div class="empty-icon">🧾</div>
+          <h3>No transactions yet</h3>
+          <p>Your buy &amp; sell history will appear here</p>
+        </div>
+        <div class="stocks-table-wrap" id="txn-table-wrap">
+          <table class="stocks-table">
+            <thead>
+              <tr>
+                <th>Date &amp; Time</th>
+                <th>Stock</th>
+                <th>Type</th>
+                <th>Qty</th>
+                <th>Price</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="txn-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       BUY / SELL MODAL
+  ══════════════════════════════════════════ -->
+  <div id="trade-modal" class="modal-overlay hidden" onclick="closeModalOutside(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">Buy Stock</h3>
+          <p id="modal-company" class="modal-company"></p>
+        </div>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="modal-price-row">
+          <div class="modal-price-info">
+            <span class="label">Current Price</span>
+            <span class="value" id="modal-price">₹0</span>
+          </div>
+          <div class="modal-price-info" id="modal-wallet-row">
+            <span class="label">Wallet Balance</span>
+            <span class="value" id="modal-wallet">₹0</span>
+          </div>
+          <div class="modal-price-info" id="modal-holdings-row" class="hidden">
+            <span class="label">Holdings</span>
+            <span class="value" id="modal-holdings">0 shares</span>
+          </div>
+        </div>
+
+        <div class="qty-control">
+          <label>Quantity</label>
+          <div class="qty-row">
+            <button class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input type="number" id="modal-qty" value="1" min="1" oninput="updateModalTotal()" />
+            <button class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+        </div>
+
+        <div class="modal-total-row">
+          <span>Total Amount</span>
+          <span class="total-amount" id="modal-total">₹0</span>
+        </div>
+
+        <div id="modal-error" class="form-error hidden"></div>
+
+        <div class="modal-actions">
+          <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+          <button class="btn-primary" id="modal-confirm-btn" onclick="confirmTrade()">Confirm Buy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       CHART MODAL
+  ══════════════════════════════════════════ -->
+  <div id="chart-modal" class="modal-overlay hidden" onclick="closeChartModalOutside(event)">
+    <div class="modal-card" style="max-width: 600px; width: 90%;">
+      <div class="modal-header">
+        <div>
+          <h3 id="chart-modal-title">Stock Name</h3>
+          <p id="chart-modal-ticker" class="modal-company"></p>
+        </div>
+        <button class="modal-close" onclick="closeChartModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <canvas id="stockChart" width="400" height="250"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
